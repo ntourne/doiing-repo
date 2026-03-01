@@ -41,7 +41,7 @@ export function registerAuthCommands(program: Command) {
         if (err instanceof ApiError) {
           console.error(chalk.red(`Error: ${err.message}`));
         } else {
-          console.error(chalk.red('Network error — is the server running?'));
+          console.error(chalk.red(err instanceof Error ? err.message : 'Network error'));
         }
         process.exit(1);
       }
@@ -69,7 +69,7 @@ export function registerAuthCommands(program: Command) {
         if (err instanceof ApiError) {
           console.error(chalk.red(`Error: ${err.message}`));
         } else {
-          console.error(chalk.red('Network error — is the server running?'));
+          console.error(chalk.red(err instanceof Error ? err.message : 'Network error'));
         }
         process.exit(1);
       }

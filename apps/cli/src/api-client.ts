@@ -10,6 +10,17 @@ export class ApiError extends Error {
   }
 }
 
+export class NetworkError extends Error {
+  constructor(
+    public url: string,
+    cause: unknown
+  ) {
+    const reason = cause instanceof Error ? cause.message : String(cause);
+    super(`Cannot reach ${url} — ${reason}`);
+    this.name = 'NetworkError';
+  }
+}
+
 async function request<T>(
   method: string,
   path: string,
@@ -31,16 +42,26 @@ async function request<T>(
     }
   }
 
-  const res = await fetch(url, {
-    method,
-    headers,
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method,
+      headers,
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+  } catch (err) {
+    throw new NetworkError(url, err);
+  }
 
-  const data = await res.json() as Record<string, unknown>;
+  const contentType = res.headers.get('content-type') ?? '';
+  let data: Record<string, unknown> = {};
+  if (contentType.includes('application/json')) {
+    data = await res.json() as Record<string, unknown>;
+  }
 
   if (!res.ok) {
-    throw new ApiError(res.status, (data.error as string) ?? `HTTP ${res.status}`);
+    const message = (data.error as string) ?? `HTTP ${res.status} from ${url}`;
+    throw new ApiError(res.status, message);
   }
 
   return data as T;

@@ -24,7 +24,7 @@ export function registerPasswordCommands(program: Command) {
         console.log(chalk.green('✓ Password changed successfully'));
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
-        else console.error(chalk.red('Network error — is the server running?'));
+        else console.error(chalk.red(err instanceof Error ? err.message : 'Network error'));
         process.exit(1);
       }
     });
@@ -47,7 +47,7 @@ export function registerPasswordCommands(program: Command) {
         }
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
-        else console.error(chalk.red('Network error — is the server running?'));
+        else console.error(chalk.red(err instanceof Error ? err.message : 'Network error'));
         process.exit(1);
       }
     });
@@ -66,7 +66,7 @@ export function registerPasswordCommands(program: Command) {
         console.log(chalk.green('✓ Password reset successfully. You can now log in.'));
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
-        else console.error(chalk.red('Network error — is the server running?'));
+        else console.error(chalk.red(err instanceof Error ? err.message : 'Network error'));
         process.exit(1);
       }
     });

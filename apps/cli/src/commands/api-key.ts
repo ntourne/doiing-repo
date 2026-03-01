@@ -21,7 +21,7 @@ export function registerApiKeyCommands(program: Command) {
         console.log(chalk.dim('\nUse it with the x-api-key header or store it in ~/.doiing/config.json as "token".'));
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
-        else console.error(chalk.red('Network error — is the server running?'));
+        else console.error(chalk.red(err instanceof Error ? err.message : 'Network error'));
         process.exit(1);
       }
     });
