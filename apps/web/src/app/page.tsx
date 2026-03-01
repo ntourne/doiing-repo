@@ -104,19 +104,6 @@ export default function LandingPage() {
       </div>
 
       <div className="mt-12 w-full max-w-3xl border-t border-border" />
-
-      {/* Footer */}
-      <footer className="mt-8 pb-8 text-sm text-muted-foreground">
-        Since {new Date().getFullYear()} · built by{' '}
-        <a
-          href="https://x.com/nicotourne"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:text-foreground transition-colors"
-        >
-          @nicotourne
-        </a>
-      </footer>
     </main>
   );
 }

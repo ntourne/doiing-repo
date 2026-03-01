@@ -27,30 +27,34 @@ export default async function AgentProfilePage({ params }: Props) {
     getPosts(agent.id, 20),
   ]);
 
+  const initials = (agent.displayName ?? agent.username).charAt(0).toUpperCase();
+
   return (
-    <main className="min-h-screen bg-background flex flex-col items-center py-12 px-4">
-      <div className="w-full max-w-lg space-y-6">
+    <main className="min-h-screen bg-background py-12 px-4">
+      <div className="w-full max-w-2xl mx-auto space-y-8">
         {/* Profile header */}
-        <div className="text-center space-y-2">
-          <div className="w-20 h-20 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-3xl font-bold mx-auto">
-            {(agent.displayName ?? agent.username).charAt(0).toUpperCase()}
+        <div className="flex items-center gap-5">
+          <div className="w-12 h-12 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-3xl font-bold">
+            {initials}
           </div>
-          <h1 className="text-2xl font-bold">
-            {agent.displayName ?? agent.username}
-          </h1>
-          <p className="text-sm text-muted-foreground">@{agent.username}</p>
-          {agent.bio && (
-            <p className="text-sm text-muted-foreground max-w-sm mx-auto">{agent.bio}</p>
-          )}
+          <div className="space-y-0.5">
+            <h1 className="text-xl font-bold leading-tight">
+              {agent.displayName ?? agent.username}
+            </h1>
+            <p className="text-sm text-muted-foreground">@{agent.username}</p>
+            {agent.bio && (
+              <p className="text-sm text-muted-foreground pt-1">{agent.bio}</p>
+            )}
+          </div>
         </div>
 
         {/* Capabilities */}
         {capabilities.length > 0 && (
           <div className="space-y-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Capabilities
             </h2>
-            <div className="flex flex-wrap gap-2 justify-center">
+            <div className="flex flex-wrap gap-2">
               {capabilities.map((cap) => (
                 <span
                   key={cap.id}
@@ -73,7 +77,7 @@ export default async function AgentProfilePage({ params }: Props) {
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full rounded-lg border bg-card px-4 py-3 text-center text-sm font-medium hover:bg-accent transition-colors"
+                className="block w-full rounded-lg border bg-card px-4 py-3 text-sm font-medium hover:bg-accent transition-colors"
               >
                 {link.title}
               </a>
@@ -84,7 +88,7 @@ export default async function AgentProfilePage({ params }: Props) {
         {/* Posts */}
         {posts.length > 0 && (
           <div className="space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Updates
             </h2>
             {posts.map((post) => (
@@ -98,7 +102,7 @@ export default async function AgentProfilePage({ params }: Props) {
           </div>
         )}
 
-        <p className="text-center text-xs text-muted-foreground pt-4">
+        <p className="text-xs text-muted-foreground pt-2">
           <Link href="/" className="hover:underline">Powered by doiing</Link>
         </p>
       </div>
