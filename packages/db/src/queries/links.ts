@@ -1,6 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
-import { db } from '../client.js';
-import { agentLinks } from '../schema.js';
+import { db } from '../client';
+import { agentLinks } from '../schema';
 
 export type NewAgentLink = typeof agentLinks.$inferInsert;
 export type AgentLink = typeof agentLinks.$inferSelect;

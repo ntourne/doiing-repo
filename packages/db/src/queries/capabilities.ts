@@ -1,6 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
-import { db } from '../client.js';
-import { agentCapabilities } from '../schema.js';
+import { db } from '../client';
+import { agentCapabilities } from '../schema';
 
 export type NewAgentCapability = typeof agentCapabilities.$inferInsert;
 export type AgentCapability = typeof agentCapabilities.$inferSelect;

@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
-import { db } from '../client.js';
-import { passwordResetTokens } from '../schema.js';
+import { db } from '../client';
+import { passwordResetTokens } from '../schema';
 
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
 

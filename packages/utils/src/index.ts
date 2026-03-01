@@ -10,6 +10,6 @@ export function greet(name: string): string {
   return `Hello, ${name}!`;
 }
 
-export * from './hash.js';
-export * from './token.js';
-export * from './api-key.js';
+export * from './hash';
+export * from './token';
+export * from './api-key';
