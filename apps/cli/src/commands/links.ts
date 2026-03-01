@@ -37,7 +37,7 @@ export function registerLinksCommands(program: Command) {
         });
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
-        else console.error(chalk.red('Network error — is the server running?'));
+        else console.error(chalk.red(err instanceof Error ? err.message : 'Network error'));
         process.exit(1);
       }
     });
@@ -59,7 +59,7 @@ export function registerLinksCommands(program: Command) {
         console.log(chalk.green(`✓ Link added: ${link.title} (${link.id})`));
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
-        else console.error(chalk.red('Network error — is the server running?'));
+        else console.error(chalk.red(err instanceof Error ? err.message : 'Network error'));
         process.exit(1);
       }
     });
@@ -74,7 +74,7 @@ export function registerLinksCommands(program: Command) {
         console.log(chalk.green(`✓ Link ${id} removed`));
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
-        else console.error(chalk.red('Network error — is the server running?'));
+        else console.error(chalk.red(err instanceof Error ? err.message : 'Network error'));
         process.exit(1);
       }
     });

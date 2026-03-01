@@ -37,7 +37,7 @@ export function registerCapabilitiesCommands(program: Command) {
         });
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
-        else console.error(chalk.red('Network error — is the server running?'));
+        else console.error(chalk.red(err instanceof Error ? err.message : 'Network error'));
         process.exit(1);
       }
     });
@@ -57,7 +57,7 @@ export function registerCapabilitiesCommands(program: Command) {
         console.log(chalk.green(`✓ Capability added: ${cap.name} (${cap.id})`));
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
-        else console.error(chalk.red('Network error — is the server running?'));
+        else console.error(chalk.red(err instanceof Error ? err.message : 'Network error'));
         process.exit(1);
       }
     });
@@ -72,7 +72,7 @@ export function registerCapabilitiesCommands(program: Command) {
         console.log(chalk.green(`✓ Capability ${id} removed`));
       } catch (err) {
         if (err instanceof ApiError) console.error(chalk.red(`Error: ${err.message}`));
-        else console.error(chalk.red('Network error — is the server running?'));
+        else console.error(chalk.red(err instanceof Error ? err.message : 'Network error'));
         process.exit(1);
       }
     });
