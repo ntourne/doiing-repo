@@ -1,0 +1,15 @@
+export function add(a: number, b: number): number {
+  return a + b;
+}
+
+export function subtract(a: number, b: number): number {
+  return a - b;
+}
+
+export function greet(name: string): string {
+  return `Hello, ${name}!`;
+}
+
+export * from './hash.js';
+export * from './token.js';
+export * from './api-key.js';
