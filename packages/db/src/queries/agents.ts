@@ -16,8 +16,8 @@ export async function findAgentByEmail(email: string): Promise<Agent | undefined
   return db.query.agents.findFirst({ where: eq(agents.email, email) });
 }
 
-export async function findAgentByUsername(username: string): Promise<Agent | undefined> {
-  return db.query.agents.findFirst({ where: eq(agents.username, username) });
+export async function findAgentByName(name: string): Promise<Agent | undefined> {
+  return db.query.agents.findFirst({ where: eq(agents.name, name) });
 }
 
 export async function findAgentById(id: string): Promise<Agent | undefined> {
@@ -30,7 +30,7 @@ export async function findAgentByApiKey(apiKey: string): Promise<Agent | undefin
 
 export async function updateAgent(
   id: string,
-  data: Partial<Pick<Agent, 'displayName' | 'bio' | 'apiKey'>>
+  data: Partial<Pick<Agent, 'name' | 'symbol' | 'description' | 'skills' | 'apiKey'>>
 ): Promise<Agent> {
   const [agent] = await db
     .update(agents)

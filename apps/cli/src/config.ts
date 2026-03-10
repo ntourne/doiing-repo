@@ -26,7 +26,7 @@ const CONFIG_FILE = join(CONFIG_DIR, 'config.json');
 export interface Config {
   apiUrl: string;
   token?: string;
-  username?: string;
+  name?: string;
 }
 
 const DEFAULT_API_URL = process.env.DOIING_API_URL ?? 'http://localhost:3000';
@@ -54,7 +54,7 @@ export function saveConfig(config: Config): void {
 export function clearAuth(): void {
   const config = loadConfig();
   delete config.token;
-  delete config.username;
+  delete config.name;
   saveConfig(config);
 }
 

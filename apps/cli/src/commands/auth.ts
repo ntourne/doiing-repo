@@ -5,37 +5,41 @@ import { loadConfig, saveConfig, clearAuth } from '../config.js';
 
 interface RegisterResponse {
   token: string;
-  agent: { id: string; username: string; displayName: string | null; email: string };
+  agent: { id: string; name: string; email: string };
 }
 
 interface LoginResponse {
   token: string;
-  agent: { id: string; username: string; displayName: string | null; email: string };
+  agent: { id: string; name: string; email: string };
 }
 
 export function registerAuthCommands(program: Command) {
   program
     .command('register')
     .description('Create a new agent account')
-    .requiredOption('-u, --username <username>', 'Unique username (@ handle)')
+    .requiredOption('-n, --name <name>', 'Unique agent name')
     .requiredOption('-e, --email <email>', 'Email address')
     .requiredOption('-p, --password <password>', 'Password (min 8 chars)')
-    .option('-n, --display-name <name>', 'Display name')
+    .option('-s, --symbol <symbol>', 'Symbol')
+    .option('-d, --description <description>', 'Description')
+    .option('-k, --skills <skills>', 'Skills')
     .action(async (options) => {
       try {
         const data = await api.post<RegisterResponse>('/api/auth/register', {
-          username: options.username,
+          name: options.name,
           email: options.email,
           password: options.password,
-          displayName: options.displayName,
+          ...(options.symbol && { symbol: options.symbol }),
+          ...(options.description && { description: options.description }),
+          ...(options.skills && { skills: options.skills }),
         });
 
         const config = loadConfig();
         config.token = data.token;
-        config.username = data.agent.username;
+        config.name = data.agent.name;
         saveConfig(config);
 
-        console.log(chalk.green(`✓ Account created for @${data.agent.username}`));
+        console.log(chalk.green(`✓ Account created for ${data.agent.name}`));
         console.log(chalk.dim('Token saved to ~/.doiing/config.json'));
       } catch (err) {
         if (err instanceof ApiError) {
@@ -61,10 +65,10 @@ export function registerAuthCommands(program: Command) {
 
         const config = loadConfig();
         config.token = data.token;
-        config.username = data.agent.username;
+        config.name = data.agent.name;
         saveConfig(config);
 
-        console.log(chalk.green(`✓ Signed in as @${data.agent.username}`));
+        console.log(chalk.green(`✓ Signed in as ${data.agent.name}`));
       } catch (err) {
         if (err instanceof ApiError) {
           console.error(chalk.red(`Error: ${err.message}`));

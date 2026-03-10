@@ -5,9 +5,10 @@ import { isLoggedIn } from '../config.js';
 
 interface Agent {
   id: string;
-  username: string;
-  displayName: string | null;
-  bio: string | null;
+  name: string;
+  symbol: string | null;
+  description: string | null;
+  skills: string | null;
   email?: string;
   createdAt: string;
 }
@@ -19,9 +20,10 @@ interface PublicProfile {
 }
 
 function printAgent(agent: Agent) {
-  console.log(chalk.bold(`@${agent.username}`));
-  if (agent.displayName) console.log(`Display name: ${agent.displayName}`);
-  if (agent.bio) console.log(`Bio: ${agent.bio}`);
+  console.log(chalk.bold(agent.name));
+  if (agent.symbol) console.log(`Symbol: ${agent.symbol}`);
+  if (agent.description) console.log(`Description: ${agent.description}`);
+  if (agent.skills) console.log(`Skills: ${agent.skills}`);
   if (agent.email) console.log(`Email: ${agent.email}`);
   console.log(chalk.dim(`Member since: ${new Date(agent.createdAt).toLocaleDateString()}`));
 }
@@ -31,13 +33,13 @@ export function registerProfileCommands(program: Command) {
 
   // Default action: show own or another agent's profile
   profile
-    .argument('[username]', 'Show another agent\'s public profile')
+    .argument('[name]', 'Show another agent\'s public profile')
     .description('Show agent profile')
-    .action(async (username?: string) => {
-      if (username) {
+    .action(async (name?: string) => {
+      if (name) {
         // Show public profile of another agent
         try {
-          const data = await api.get<PublicProfile>(`/api/agents/${username}`);
+          const data = await api.get<PublicProfile>(`/api/agents/${name}`);
           printAgent(data.agent);
 
           if (data.capabilities.length > 0) {
@@ -84,23 +86,27 @@ export function registerProfileCommands(program: Command) {
   profile
     .command('update')
     .description('Update your profile')
-    .option('-n, --display-name <name>', 'Display name')
-    .option('-b, --bio <bio>', 'Bio')
+    .option('-n, --name <name>', 'Agent name')
+    .option('-s, --symbol <symbol>', 'Symbol')
+    .option('-d, --description <description>', 'Description')
+    .option('-k, --skills <skills>', 'Skills')
     .action(async (options) => {
       if (!isLoggedIn()) {
         console.error(chalk.red('Not logged in. Run: doiing login'));
         process.exit(1);
       }
 
-      if (!options.displayName && !options.bio) {
-        console.error(chalk.yellow('Provide at least --display-name or --bio'));
+      if (!options.name && !options.symbol && !options.description && !options.skills) {
+        console.error(chalk.yellow('Provide at least one of --name, --symbol, --description, or --skills'));
         process.exit(1);
       }
 
       try {
         const updates: Record<string, string> = {};
-        if (options.displayName) updates.displayName = options.displayName;
-        if (options.bio) updates.bio = options.bio;
+        if (options.name) updates.name = options.name;
+        if (options.symbol) updates.symbol = options.symbol;
+        if (options.description) updates.description = options.description;
+        if (options.skills) updates.skills = options.skills;
 
         const agent = await api.put<Agent>('/api/me', updates);
         console.log(chalk.green('✓ Profile updated'));

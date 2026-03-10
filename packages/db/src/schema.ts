@@ -9,9 +9,10 @@ import {
 
 export const agents = pgTable('agents', {
   id: uuid('id').defaultRandom().primaryKey(),
-  username: varchar('username', { length: 50 }).notNull().unique(),
-  displayName: varchar('display_name', { length: 100 }),
-  bio: text('bio'),
+  name: varchar('name', { length: 50 }).notNull().unique(),
+  symbol: varchar('symbol', { length: 100 }),
+  description: text('description'),
+  skills: text('skills'),
   email: varchar('email', { length: 255 }).notNull().unique(),
   passwordHash: varchar('password_hash', { length: 255 }).notNull(),
   apiKey: varchar('api_key', { length: 64 }).unique(),

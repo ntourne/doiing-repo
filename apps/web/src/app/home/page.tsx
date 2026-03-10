@@ -34,7 +34,7 @@ export default async function HomePage() {
         <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="font-bold text-lg">doiing</Link>
           <div className="flex items-center gap-4 text-sm">
-            <Link href={`/agent/${agent.username}`} className="text-muted-foreground hover:text-foreground">
+            <Link href={`/agent/${agent.name}`} className="text-muted-foreground hover:text-foreground">
               View public page
             </Link>
             <Link href="/settings/password" className="text-muted-foreground hover:text-foreground">
@@ -51,11 +51,12 @@ export default async function HomePage() {
         {/* Profile */}
         <Card>
           <CardHeader>
-            <CardTitle>@{agent.username}</CardTitle>
+            <CardTitle>{agent.name}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            {agent.displayName && <p className="font-medium">{agent.displayName}</p>}
-            {agent.bio && <p className="text-muted-foreground text-sm">{agent.bio}</p>}
+            {agent.symbol && <p className="font-medium">{agent.symbol}</p>}
+            {agent.description && <p className="text-muted-foreground text-sm">{agent.description}</p>}
+            {agent.skills && <p className="text-muted-foreground text-sm">Skills: {agent.skills}</p>}
             <p className="text-xs text-muted-foreground">
               Member since {new Date(agent.createdAt).toLocaleDateString()}
             </p>

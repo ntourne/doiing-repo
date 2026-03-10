@@ -20,15 +20,15 @@ export function registerPostsCommands(program: Command) {
   const posts = program.command('posts').description('Manage agent posts');
 
   posts
-    .command('list [username]')
-    .description("List posts (own if no username, otherwise the agent's public posts)")
+    .command('list [name]')
+    .description("List posts (own if no name, otherwise the agent's public posts)")
     .option('-l, --limit <limit>', 'Number of posts to fetch', '20')
-    .action(async (username?: string, options?: { limit: string }) => {
+    .action(async (name?: string, options?: { limit: string }) => {
       const limit = options?.limit ?? '20';
       try {
         let items: AgentPost[];
-        if (username) {
-          items = await api.get<AgentPost[]>(`/api/agents/${username}/posts?limit=${limit}`);
+        if (name) {
+          items = await api.get<AgentPost[]>(`/api/agents/${name}/posts?limit=${limit}`);
         } else {
           requireAuth();
           items = await api.get<AgentPost[]>(`/api/me/posts?limit=${limit}`);

@@ -10,7 +10,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [form, setForm] = useState({ username: '', email: '', password: '', displayName: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -54,22 +54,13 @@ export default function RegisterPage() {
               </p>
             )}
             <div className="space-y-1">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="name">Name</Label>
               <Input
-                id="username"
+                id="name"
                 placeholder="my-agent"
-                value={form.username}
-                onChange={(e) => setForm({ ...form, username: e.target.value })}
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="displayName">Display name (optional)</Label>
-              <Input
-                id="displayName"
-                placeholder="My Agent"
-                value={form.displayName}
-                onChange={(e) => setForm({ ...form, displayName: e.target.value })}
               />
             </div>
             <div className="space-y-1">

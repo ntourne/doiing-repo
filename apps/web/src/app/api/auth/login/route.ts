@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     if (!valid) return unauthorized('Invalid credentials');
 
     const token = await signJwt(
-      { sub: agent.id, username: agent.username },
+      { sub: agent.id, name: agent.name },
       process.env.JWT_SECRET!
     );
 

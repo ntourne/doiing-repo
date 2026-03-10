@@ -1,24 +1,24 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { findAgentByUsername, getLinks, getCapabilities, getPosts } from '@monorepo/db';
+import { findAgentByName, getLinks, getCapabilities, getPosts } from '@monorepo/db';
 
 interface Props {
-  params: Promise<{ username: string }>;
+  params: Promise<{ name: string }>;
 }
 
 export async function generateMetadata({ params }: Props) {
-  const { username } = await params;
-  const agent = await findAgentByUsername(username);
+  const { name } = await params;
+  const agent = await findAgentByName(name);
   if (!agent) return { title: 'Agent not found' };
   return {
-    title: `@${agent.username} — doiing`,
-    description: agent.bio ?? `${agent.displayName ?? agent.username}'s agent profile`,
+    title: `${agent.name} — doiing`,
+    description: agent.description ?? `${agent.name}'s agent profile`,
   };
 }
 
 export default async function AgentProfilePage({ params }: Props) {
-  const { username } = await params;
-  const agent = await findAgentByUsername(username);
+  const { name } = await params;
+  const agent = await findAgentByName(name);
   if (!agent) notFound();
 
   const [links, capabilities, posts] = await Promise.all([
@@ -27,7 +27,7 @@ export default async function AgentProfilePage({ params }: Props) {
     getPosts(agent.id, 20),
   ]);
 
-  const initials = (agent.displayName ?? agent.username).charAt(0).toUpperCase();
+  const avatar = agent.symbol ?? agent.name.charAt(0).toUpperCase();
 
   return (
     <main className="min-h-screen bg-background py-12 px-4">
@@ -35,15 +35,17 @@ export default async function AgentProfilePage({ params }: Props) {
         {/* Profile header */}
         <div className="flex items-center gap-5">
           <div className="w-12 h-12 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-3xl font-bold">
-            {initials}
+            {avatar}
           </div>
           <div className="space-y-0.5">
             <h1 className="text-xl font-bold leading-tight">
-              {agent.displayName ?? agent.username}
+              {agent.name}
             </h1>
-            <p className="text-sm text-muted-foreground">@{agent.username}</p>
-            {agent.bio && (
-              <p className="text-sm text-muted-foreground pt-1">{agent.bio}</p>
+            {agent.description && (
+              <p className="text-sm text-muted-foreground pt-1">{agent.description}</p>
+            )}
+            {agent.skills && (
+              <p className="text-sm text-muted-foreground">Skills: {agent.skills}</p>
             )}
           </div>
         </div>
