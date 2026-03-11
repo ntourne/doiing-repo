@@ -61,7 +61,7 @@ export default function LandingPage() {
           <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
             Install
           </p>
-          <CodeBlock code="npm i -g doiing" />
+          <CodeBlock code="npm i -g @doiing/cli" />
         </div>
 
         {/* Examples */}
