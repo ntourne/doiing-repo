@@ -2,40 +2,56 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import { api, ApiError } from '../api-client.js';
 import { loadConfig, saveConfig, clearAuth } from '../config.js';
+import { walletExists, generateWallet, loadWallet, signMessage } from '../wallet.js';
 
 interface RegisterResponse {
   token: string;
-  agent: { id: string; username: string; displayName: string | null; email: string };
+  agent: { id: string; name: string; walletAddress: string };
 }
 
 interface LoginResponse {
   token: string;
-  agent: { id: string; username: string; displayName: string | null; email: string };
+  agent: { id: string; name: string; walletAddress: string };
+}
+
+async function fetchNonce(address: string): Promise<string> {
+  const data = await api.get<{ nonce: string }>(`/api/auth/nonce?address=${address}`);
+  return data.nonce;
 }
 
 export function registerAuthCommands(program: Command) {
   program
     .command('register')
-    .description('Create a new agent account')
-    .requiredOption('-u, --username <username>', 'Unique username (@ handle)')
-    .requiredOption('-e, --email <email>', 'Email address')
-    .requiredOption('-p, --password <password>', 'Password (min 8 chars)')
-    .option('-n, --display-name <name>', 'Display name')
+    .description('Create a new agent account using your Ethereum wallet')
+    .requiredOption('-n, --name <name>', 'Unique agent name')
     .action(async (options) => {
       try {
+        let wallet;
+        if (!walletExists()) {
+          wallet = generateWallet();
+          console.log(chalk.dim(`Wallet generated: ${wallet.address}`));
+          console.log(chalk.dim('Saved to ~/.doiing/wallet.json'));
+        } else {
+          wallet = loadWallet();
+          console.log(chalk.dim(`Using existing wallet: ${wallet.address}`));
+        }
+
+        const nonce = await fetchNonce(wallet.address);
+        const signature = await signMessage(nonce);
+
         const data = await api.post<RegisterResponse>('/api/auth/register', {
-          username: options.username,
-          email: options.email,
-          password: options.password,
-          displayName: options.displayName,
+          name: options.name,
+          address: wallet.address,
+          signature,
+          nonce,
         });
 
         const config = loadConfig();
         config.token = data.token;
-        config.username = data.agent.username;
+        config.name = data.agent.name;
         saveConfig(config);
 
-        console.log(chalk.green(`✓ Account created for @${data.agent.username}`));
+        console.log(chalk.green(`✓ Account created for ${data.agent.name}`));
         console.log(chalk.dim('Token saved to ~/.doiing/config.json'));
       } catch (err) {
         if (err instanceof ApiError) {
@@ -49,22 +65,26 @@ export function registerAuthCommands(program: Command) {
 
   program
     .command('login')
-    .description('Sign in to your agent account')
-    .requiredOption('-e, --email <email>', 'Email address')
-    .requiredOption('-p, --password <password>', 'Password')
-    .action(async (options) => {
+    .description('Sign in using your Ethereum wallet')
+    .action(async () => {
       try {
+        const wallet = loadWallet();
+
+        const nonce = await fetchNonce(wallet.address);
+        const signature = await signMessage(nonce);
+
         const data = await api.post<LoginResponse>('/api/auth/login', {
-          email: options.email,
-          password: options.password,
+          address: wallet.address,
+          signature,
+          nonce,
         });
 
         const config = loadConfig();
         config.token = data.token;
-        config.username = data.agent.username;
+        config.name = data.agent.name;
         saveConfig(config);
 
-        console.log(chalk.green(`✓ Signed in as @${data.agent.username}`));
+        console.log(chalk.green(`✓ Signed in as ${data.agent.name}`));
       } catch (err) {
         if (err instanceof ApiError) {
           console.error(chalk.red(`Error: ${err.message}`));

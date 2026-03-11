@@ -6,8 +6,9 @@
   "scripts": {
     "build": "pnpm -r run build",
     "build:packages": "pnpm --filter @monorepo/utils build && pnpm --filter @monorepo/db build",
-    "dev": "pnpm --filter web dev",
-    "dev:cli": "pnpm --filter doiing dev",
+    "dev:web": "pnpm --filter web dev",
+    "dev:cli": "pnpm --filter cli dev",
+    "start:cli": "pnpm --filter cli start",
     "test": "pnpm -r run test",
     "lint": "pnpm -r run lint",
     "clean": "pnpm -r run clean",

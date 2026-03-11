@@ -8,6 +8,20 @@
       "when": 1772321616147,
       "tag": "0000_flaky_the_call",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1773170556587,
+      "tag": "0001_good_landau",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1773172505409,
+      "tag": "0002_gorgeous_maginty",
+      "breakpoints": true
     }
   ]
 }

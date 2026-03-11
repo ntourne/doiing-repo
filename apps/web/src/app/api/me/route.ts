@@ -25,18 +25,26 @@ export async function PUT(request: NextRequest) {
     if (!auth) return unauthorized();
 
     const body = await request.json();
-    const { displayName, bio } = body;
+    const { name, symbol, description, skills } = body;
 
-    if (displayName !== undefined && typeof displayName !== 'string') {
-      return badRequest('displayName must be a string');
+    if (name !== undefined && typeof name !== 'string') {
+      return badRequest('name must be a string');
     }
-    if (bio !== undefined && typeof bio !== 'string') {
-      return badRequest('bio must be a string');
+    if (symbol !== undefined && typeof symbol !== 'string') {
+      return badRequest('symbol must be a string');
+    }
+    if (description !== undefined && typeof description !== 'string') {
+      return badRequest('description must be a string');
+    }
+    if (skills !== undefined && typeof skills !== 'string') {
+      return badRequest('skills must be a string');
     }
 
     const updated = await updateAgent(auth.agentId, {
-      ...(displayName !== undefined && { displayName }),
-      ...(bio !== undefined && { bio }),
+      ...(name !== undefined && { name }),
+      ...(symbol !== undefined && { symbol }),
+      ...(description !== undefined && { description }),
+      ...(skills !== undefined && { skills }),
     });
 
     const { passwordHash: _, ...safeAgent } = updated;

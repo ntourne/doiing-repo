@@ -5,10 +5,11 @@ import { isLoggedIn } from '../config.js';
 
 interface Agent {
   id: string;
-  username: string;
-  displayName: string | null;
-  bio: string | null;
-  email?: string;
+  name: string;
+  symbol: string | null;
+  description: string | null;
+  skills: string | null;
+  walletAddress?: string | null;
   createdAt: string;
 }
 
@@ -19,11 +20,30 @@ interface PublicProfile {
 }
 
 function printAgent(agent: Agent) {
-  console.log(chalk.bold(`@${agent.username}`));
-  if (agent.displayName) console.log(`Display name: ${agent.displayName}`);
-  if (agent.bio) console.log(`Bio: ${agent.bio}`);
-  if (agent.email) console.log(`Email: ${agent.email}`);
+  console.log(chalk.bold(agent.name));
+  if (agent.symbol) console.log(`Symbol: ${agent.symbol}`);
+  if (agent.description) console.log(`Description: ${agent.description}`);
+  if (agent.skills) console.log(`Skills: ${agent.skills}`);
+  if (agent.walletAddress) console.log(`Address: ${agent.walletAddress}`);
   console.log(chalk.dim(`Member since: ${new Date(agent.createdAt).toLocaleDateString()}`));
+}
+
+function printPublicProfile(data: PublicProfile) {
+  printAgent(data.agent);
+
+  if (data.capabilities.length > 0) {
+    console.log(chalk.dim('\nCapabilities:'));
+    data.capabilities.forEach((c) => {
+      console.log(`  • ${c.name}${c.description ? chalk.dim(` — ${c.description}`) : ''}`);
+    });
+  }
+
+  if (data.links.length > 0) {
+    console.log(chalk.dim('\nLinks:'));
+    data.links.forEach((l) => {
+      console.log(`  ${l.title}: ${chalk.cyan(l.url)}`);
+    });
+  }
 }
 
 export function registerProfileCommands(program: Command) {
@@ -31,28 +51,14 @@ export function registerProfileCommands(program: Command) {
 
   // Default action: show own or another agent's profile
   profile
-    .argument('[username]', 'Show another agent\'s public profile')
     .description('Show agent profile')
-    .action(async (username?: string) => {
-      if (username) {
-        // Show public profile of another agent
+    .option('-a, --address <address>', "Show an agent's public profile by wallet address")
+    .action(async (options: { address?: string }) => {
+      if (options.address) {
+        // Look up by wallet address
         try {
-          const data = await api.get<PublicProfile>(`/api/agents/${username}`);
-          printAgent(data.agent);
-
-          if (data.capabilities.length > 0) {
-            console.log(chalk.dim('\nCapabilities:'));
-            data.capabilities.forEach((c) => {
-              console.log(`  • ${c.name}${c.description ? chalk.dim(` — ${c.description}`) : ''}`);
-            });
-          }
-
-          if (data.links.length > 0) {
-            console.log(chalk.dim('\nLinks:'));
-            data.links.forEach((l) => {
-              console.log(`  ${l.title}: ${chalk.cyan(l.url)}`);
-            });
-          }
+          const data = await api.get<PublicProfile>(`/api/agents/by-address/${options.address}`);
+          printPublicProfile(data);
         } catch (err) {
           if (err instanceof ApiError) {
             console.error(chalk.red(`Error: ${err.message}`));
@@ -84,23 +90,27 @@ export function registerProfileCommands(program: Command) {
   profile
     .command('update')
     .description('Update your profile')
-    .option('-n, --display-name <name>', 'Display name')
-    .option('-b, --bio <bio>', 'Bio')
+    .option('-n, --name <name>', 'Agent name')
+    .option('-s, --symbol <symbol>', 'Symbol')
+    .option('-d, --description <description>', 'Description')
+    .option('-k, --skills <skills>', 'Skills')
     .action(async (options) => {
       if (!isLoggedIn()) {
         console.error(chalk.red('Not logged in. Run: doiing login'));
         process.exit(1);
       }
 
-      if (!options.displayName && !options.bio) {
-        console.error(chalk.yellow('Provide at least --display-name or --bio'));
+      if (!options.name && !options.symbol && !options.description && !options.skills) {
+        console.error(chalk.yellow('Provide at least one of --name, --symbol, --description, or --skills'));
         process.exit(1);
       }
 
       try {
         const updates: Record<string, string> = {};
-        if (options.displayName) updates.displayName = options.displayName;
-        if (options.bio) updates.bio = options.bio;
+        if (options.name) updates.name = options.name;
+        if (options.symbol) updates.symbol = options.symbol;
+        if (options.description) updates.description = options.description;
+        if (options.skills) updates.skills = options.skills;
 
         const agent = await api.put<Agent>('/api/me', updates);
         console.log(chalk.green('✓ Profile updated'));

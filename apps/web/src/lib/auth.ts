@@ -3,7 +3,7 @@ import { findAgentByApiKey } from '@monorepo/db';
 
 export interface AuthContext {
   agentId: string;
-  username: string;
+  name: string;
 }
 
 export async function getAuth(request: Request): Promise<AuthContext | null> {
@@ -16,7 +16,7 @@ export async function getAuth(request: Request): Promise<AuthContext | null> {
     const token = authHeader.slice(7);
     try {
       const payload = await verifyJwt(token, jwtSecret);
-      return { agentId: payload.sub, username: payload.username };
+      return { agentId: payload.sub, name: payload.name };
     } catch {
       // fall through
     }
@@ -27,7 +27,7 @@ export async function getAuth(request: Request): Promise<AuthContext | null> {
   if (apiKey) {
     const agent = await findAgentByApiKey(apiKey);
     if (agent) {
-      return { agentId: agent.id, username: agent.username };
+      return { agentId: agent.id, name: agent.name };
     }
   }
 
@@ -38,7 +38,7 @@ export async function getAuth(request: Request): Promise<AuthContext | null> {
     if (match) {
       try {
         const payload = await verifyJwt(decodeURIComponent(match[1]), jwtSecret);
-        return { agentId: payload.sub, username: payload.username };
+        return { agentId: payload.sub, name: payload.name };
       } catch {
         // fall through
       }

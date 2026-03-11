@@ -2,7 +2,7 @@ import { SignJWT, jwtVerify } from 'jose';
 
 export interface JwtPayload {
   sub: string;
-  username: string;
+  name: string;
 }
 
 export async function signJwt(
@@ -11,7 +11,7 @@ export async function signJwt(
   expiresIn = '7d'
 ): Promise<string> {
   const secretKey = new TextEncoder().encode(secret);
-  return new SignJWT({ username: payload.username })
+  return new SignJWT({ name: payload.name })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(payload.sub)
     .setIssuedAt()
@@ -24,6 +24,6 @@ export async function verifyJwt(token: string, secret: string): Promise<JwtPaylo
   const { payload } = await jwtVerify(token, secretKey);
   return {
     sub: payload.sub as string,
-    username: payload['username'] as string,
+    name: payload['name'] as string,
   };
 }

@@ -10,7 +10,9 @@ export async function middleware(request: NextRequest) {
   // Site-wide password protection (skip for the auth page/API itself)
   if (sitePassword && jwtSecret) {
     const isSiteAuthPath =
-      pathname.startsWith('/site-auth') || pathname.startsWith('/api/site-auth');
+      pathname.startsWith('/site-auth') ||
+      pathname.startsWith('/api/site-auth') ||
+      pathname.startsWith('/api/');
 
     if (!isSiteAuthPath) {
       const siteAuthToken = request.cookies.get('site-auth')?.value;
