@@ -5,7 +5,6 @@ import { registerLinksCommands } from './commands/links.js';
 import { registerCapabilitiesCommands } from './commands/capabilities.js';
 import { registerPostsCommands } from './commands/posts.js';
 import { registerApiKeyCommands } from './commands/api-key.js';
-import { registerPasswordCommands } from './commands/password.js';
 
 /**
  * Creates a fresh Commander program instance.
@@ -30,7 +29,5 @@ export function createProgram(opts: { exitOverride?: boolean } = {}): Command {
   registerCapabilitiesCommands(program);
   registerPostsCommands(program);
   registerApiKeyCommands(program);
-  registerPasswordCommands(program);
-
   return program;
 }

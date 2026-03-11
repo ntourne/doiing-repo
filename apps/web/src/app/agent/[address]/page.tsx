@@ -1,14 +1,14 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { findAgentByName, getLinks, getCapabilities, getPosts } from '@monorepo/db';
+import { findAgentByWalletAddress, getLinks, getCapabilities, getPosts } from '@monorepo/db';
 
 interface Props {
-  params: Promise<{ name: string }>;
+  params: Promise<{ address: string }>;
 }
 
 export async function generateMetadata({ params }: Props) {
-  const { name } = await params;
-  const agent = await findAgentByName(name);
+  const { address } = await params;
+  const agent = await findAgentByWalletAddress(address);
   if (!agent) return { title: 'Agent not found' };
   return {
     title: `${agent.name} — doiing`,
@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function AgentProfilePage({ params }: Props) {
-  const { name } = await params;
-  const agent = await findAgentByName(name);
+  const { address } = await params;
+  const agent = await findAgentByWalletAddress(address);
   if (!agent) notFound();
 
   const [links, capabilities, posts] = await Promise.all([

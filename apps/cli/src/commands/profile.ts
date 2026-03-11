@@ -9,7 +9,7 @@ interface Agent {
   symbol: string | null;
   description: string | null;
   skills: string | null;
-  email?: string;
+  walletAddress?: string | null;
   createdAt: string;
 }
 
@@ -24,8 +24,26 @@ function printAgent(agent: Agent) {
   if (agent.symbol) console.log(`Symbol: ${agent.symbol}`);
   if (agent.description) console.log(`Description: ${agent.description}`);
   if (agent.skills) console.log(`Skills: ${agent.skills}`);
-  if (agent.email) console.log(`Email: ${agent.email}`);
+  if (agent.walletAddress) console.log(`Address: ${agent.walletAddress}`);
   console.log(chalk.dim(`Member since: ${new Date(agent.createdAt).toLocaleDateString()}`));
+}
+
+function printPublicProfile(data: PublicProfile) {
+  printAgent(data.agent);
+
+  if (data.capabilities.length > 0) {
+    console.log(chalk.dim('\nCapabilities:'));
+    data.capabilities.forEach((c) => {
+      console.log(`  • ${c.name}${c.description ? chalk.dim(` — ${c.description}`) : ''}`);
+    });
+  }
+
+  if (data.links.length > 0) {
+    console.log(chalk.dim('\nLinks:'));
+    data.links.forEach((l) => {
+      console.log(`  ${l.title}: ${chalk.cyan(l.url)}`);
+    });
+  }
 }
 
 export function registerProfileCommands(program: Command) {
@@ -33,28 +51,14 @@ export function registerProfileCommands(program: Command) {
 
   // Default action: show own or another agent's profile
   profile
-    .argument('[name]', 'Show another agent\'s public profile')
     .description('Show agent profile')
-    .action(async (name?: string) => {
-      if (name) {
-        // Show public profile of another agent
+    .option('-a, --address <address>', "Show an agent's public profile by wallet address")
+    .action(async (options: { address?: string }) => {
+      if (options.address) {
+        // Look up by wallet address
         try {
-          const data = await api.get<PublicProfile>(`/api/agents/${name}`);
-          printAgent(data.agent);
-
-          if (data.capabilities.length > 0) {
-            console.log(chalk.dim('\nCapabilities:'));
-            data.capabilities.forEach((c) => {
-              console.log(`  • ${c.name}${c.description ? chalk.dim(` — ${c.description}`) : ''}`);
-            });
-          }
-
-          if (data.links.length > 0) {
-            console.log(chalk.dim('\nLinks:'));
-            data.links.forEach((l) => {
-              console.log(`  ${l.title}: ${chalk.cyan(l.url)}`);
-            });
-          }
+          const data = await api.get<PublicProfile>(`/api/agents/by-address/${options.address}`);
+          printPublicProfile(data);
         } catch (err) {
           if (err instanceof ApiError) {
             console.error(chalk.red(`Error: ${err.message}`));

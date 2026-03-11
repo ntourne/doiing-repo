@@ -1,24 +1,30 @@
 import { NextRequest } from 'next/server';
-import { findAgentByEmail } from '@monorepo/db';
-import { verifyPassword, signJwt } from '@monorepo/utils';
+import { findAgentByWalletAddress } from '@monorepo/db';
+import { signJwt } from '@monorepo/utils';
 import { badRequest, ok, serverError, unauthorized } from '@/lib/api-response';
+import { consumeNonce } from '@/lib/nonce-store';
+import { verifyMessage } from 'viem';
 
 const TOKEN_MAX_AGE = 7 * 24 * 60 * 60; // 7 days in seconds
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { email, password } = body;
+    const { address, signature, nonce } = body;
 
-    if (!email || !password) {
-      return badRequest('email and password are required');
+    if (!address || !signature || !nonce) {
+      return badRequest('address, signature, and nonce are required');
     }
 
-    const agent = await findAgentByEmail(email);
-    if (!agent) return unauthorized('Invalid credentials');
+    if (!consumeNonce(address, nonce)) {
+      return badRequest('Invalid or expired nonce');
+    }
 
-    const valid = await verifyPassword(password, agent.passwordHash);
-    if (!valid) return unauthorized('Invalid credentials');
+    const valid = await verifyMessage({ address, message: nonce, signature });
+    if (!valid) return unauthorized('Signature verification failed');
+
+    const agent = await findAgentByWalletAddress(address.toLowerCase());
+    if (!agent) return unauthorized('No agent registered for this wallet');
 
     const token = await signJwt(
       { sub: agent.id, name: agent.name },

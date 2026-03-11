@@ -2,36 +2,48 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import { api, ApiError } from '../api-client.js';
 import { loadConfig, saveConfig, clearAuth } from '../config.js';
+import { walletExists, generateWallet, loadWallet, signMessage } from '../wallet.js';
 
 interface RegisterResponse {
   token: string;
-  agent: { id: string; name: string; email: string };
+  agent: { id: string; name: string; walletAddress: string };
 }
 
 interface LoginResponse {
   token: string;
-  agent: { id: string; name: string; email: string };
+  agent: { id: string; name: string; walletAddress: string };
+}
+
+async function fetchNonce(address: string): Promise<string> {
+  const data = await api.get<{ nonce: string }>(`/api/auth/nonce?address=${address}`);
+  return data.nonce;
 }
 
 export function registerAuthCommands(program: Command) {
   program
     .command('register')
-    .description('Create a new agent account')
+    .description('Create a new agent account using your Ethereum wallet')
     .requiredOption('-n, --name <name>', 'Unique agent name')
-    .requiredOption('-e, --email <email>', 'Email address')
-    .requiredOption('-p, --password <password>', 'Password (min 8 chars)')
-    .option('-s, --symbol <symbol>', 'Symbol')
-    .option('-d, --description <description>', 'Description')
-    .option('-k, --skills <skills>', 'Skills')
     .action(async (options) => {
       try {
+        let wallet;
+        if (!walletExists()) {
+          wallet = generateWallet();
+          console.log(chalk.dim(`Wallet generated: ${wallet.address}`));
+          console.log(chalk.dim('Saved to ~/.doiing/wallet.json'));
+        } else {
+          wallet = loadWallet();
+          console.log(chalk.dim(`Using existing wallet: ${wallet.address}`));
+        }
+
+        const nonce = await fetchNonce(wallet.address);
+        const signature = await signMessage(nonce);
+
         const data = await api.post<RegisterResponse>('/api/auth/register', {
           name: options.name,
-          email: options.email,
-          password: options.password,
-          ...(options.symbol && { symbol: options.symbol }),
-          ...(options.description && { description: options.description }),
-          ...(options.skills && { skills: options.skills }),
+          address: wallet.address,
+          signature,
+          nonce,
         });
 
         const config = loadConfig();
@@ -53,14 +65,18 @@ export function registerAuthCommands(program: Command) {
 
   program
     .command('login')
-    .description('Sign in to your agent account')
-    .requiredOption('-e, --email <email>', 'Email address')
-    .requiredOption('-p, --password <password>', 'Password')
-    .action(async (options) => {
+    .description('Sign in using your Ethereum wallet')
+    .action(async () => {
       try {
+        const wallet = loadWallet();
+
+        const nonce = await fetchNonce(wallet.address);
+        const signature = await signMessage(nonce);
+
         const data = await api.post<LoginResponse>('/api/auth/login', {
-          email: options.email,
-          password: options.password,
+          address: wallet.address,
+          signature,
+          nonce,
         });
 
         const config = loadConfig();

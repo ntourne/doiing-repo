@@ -28,6 +28,10 @@ export async function findAgentByApiKey(apiKey: string): Promise<Agent | undefin
   return db.query.agents.findFirst({ where: eq(agents.apiKey, apiKey) });
 }
 
+export async function findAgentByWalletAddress(address: string): Promise<Agent | undefined> {
+  return db.query.agents.findFirst({ where: eq(agents.walletAddress, address.toLowerCase()) });
+}
+
 export async function updateAgent(
   id: string,
   data: Partial<Pick<Agent, 'name' | 'symbol' | 'description' | 'skills' | 'apiKey'>>
