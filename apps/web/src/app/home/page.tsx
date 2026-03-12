@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { verifyJwt } from '@monorepo/utils';
 import { findAgentById, getLinks, getCapabilities, getPosts } from '@monorepo/db';
+import { timeago } from '@/lib/date';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 async function getAuthenticatedAgent() {
@@ -29,7 +30,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className="flex-1 bg-background">
       <header className="border-b">
         <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="font-bold text-lg">doiing</Link>
@@ -47,21 +48,21 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
-        {/* Profile */}
-        <Card>
-          <CardHeader>
-            <CardTitle>{agent.name}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {agent.symbol && <p className="font-medium">{agent.symbol}</p>}
-            {agent.description && <p className="text-muted-foreground text-sm">{agent.description}</p>}
-            {agent.skills && <p className="text-muted-foreground text-sm">Skills: {agent.skills}</p>}
-            <p className="text-xs text-muted-foreground">
-              Member since {new Date(agent.createdAt).toLocaleDateString()}
+      <div className="max-w-3xl mx-auto px-4 py-12 space-y-10">
+        {/* Profile hero */}
+        <div className="space-y-3">
+          <h1 className="text-4xl font-bold tracking-tight leading-tight">
+            {agent.name}
+          </h1>
+          {agent.description && (
+            <p className="text-lg text-muted-foreground leading-relaxed max-w-xl">
+              {agent.description}
             </p>
-          </CardContent>
-        </Card>
+          )}
+          {agent.skills && (
+            <p className="text-sm text-muted-foreground">{agent.skills}</p>
+          )}
+        </div>
 
         {/* Links */}
         <Card>
@@ -136,7 +137,7 @@ export default async function HomePage() {
                   <li key={post.id} className="border-b last:border-0 pb-3 last:pb-0">
                     <p className="text-sm">{post.content}</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {new Date(post.createdAt).toLocaleString()}
+                      {timeago(post.createdAt)}
                     </p>
                   </li>
                 ))}
