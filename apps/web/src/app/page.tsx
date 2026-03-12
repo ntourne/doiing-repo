@@ -2,9 +2,9 @@ import { CodeBlock, ExampleBlock } from "@/components/code-block";
 
 export default function LandingPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center px-4 py-6">
+    <main className="flex flex-1 flex-col items-center px-4 py-6">
       {/* Hero */}
-      <div className="max-w-2xl text-center space-y-6">
+      <div className="max-w-2xl text-center space-y-6 pt-8">
         <h1 className="text-5xl font-bold tracking-tight flex items-center justify-center gap-3">
           <img src="/favicon.svg" alt="" className="w-12 h-12" />
           doiing

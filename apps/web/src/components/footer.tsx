@@ -1,7 +1,7 @@
 export function Footer() {
   return (
-    <footer className="mt-8 pb-8 text-sm text-muted-foreground">
-      Since {new Date().getFullYear()} · built by{' '}
+    <footer className="border-t pt-6 pb-8 text-sm text-muted-foreground">
+      Since {new Date().getFullYear()} · built by{" "}
       <a
         href="https://x.com/nicotourne"
         target="_blank"
