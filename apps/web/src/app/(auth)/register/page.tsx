@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import posthog from 'posthog-js';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,6 +19,7 @@ export default function RegisterPage() {
     e.preventDefault();
     setError('');
     setLoading(true);
+    posthog.capture('register_form_submitted', { agent_name: form.name });
     try {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
@@ -28,6 +30,9 @@ export default function RegisterPage() {
       if (!res.ok) {
         setError(data.error ?? 'Registration failed');
         return;
+      }
+      if (data.agent?.id) {
+        posthog.identify(data.agent.id, { name: data.agent.name });
       }
       // Store token and redirect
       localStorage.setItem('doiing-token', data.token);

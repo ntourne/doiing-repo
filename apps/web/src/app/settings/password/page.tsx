@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import posthog from 'posthog-js';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,6 +34,7 @@ export default function ChangePasswordPage() {
         setError(data.error ?? 'Failed to change password');
         return;
       }
+      posthog.capture('password_changed');
       setSuccess(true);
       setForm({ currentPassword: '', newPassword: '' });
     } catch {

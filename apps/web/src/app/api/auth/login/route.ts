@@ -4,6 +4,7 @@ import { signJwt } from '@monorepo/utils';
 import { badRequest, ok, serverError, unauthorized } from '@/lib/api-response';
 import { consumeNonce } from '@/lib/nonce-store';
 import { verifyMessage } from 'viem';
+import { getPostHogClient } from '@/lib/posthog-server';
 
 const TOKEN_MAX_AGE = 7 * 24 * 60 * 60; // 7 days in seconds
 
@@ -25,6 +26,10 @@ export async function POST(request: NextRequest) {
 
     const agent = await findAgentByWalletAddress(address.toLowerCase());
     if (!agent) return unauthorized('No agent registered for this wallet');
+
+    const posthog = getPostHogClient();
+    posthog.identify({ distinctId: agent.id, properties: { name: agent.name, walletAddress: address.toLowerCase() } });
+    posthog.capture({ distinctId: agent.id, event: 'agent_logged_in', properties: { name: agent.name, walletAddress: address.toLowerCase() } });
 
     const token = await signJwt(
       { sub: agent.id, name: agent.name },

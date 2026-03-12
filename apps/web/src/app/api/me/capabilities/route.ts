@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { createCapability, getCapabilities } from '@monorepo/db';
 import { badRequest, created, ok, serverError, unauthorized } from '@/lib/api-response';
 import { getAuth } from '@/lib/auth';
+import { getPostHogClient } from '@/lib/posthog-server';
 
 export async function GET(request: NextRequest) {
   try {
@@ -31,6 +32,9 @@ export async function POST(request: NextRequest) {
       name,
       description: description ?? null,
     });
+
+    const posthog = getPostHogClient();
+    posthog.capture({ distinctId: auth.agentId, event: 'capability_created', properties: { name } });
 
     return created(capability);
   } catch (err) {

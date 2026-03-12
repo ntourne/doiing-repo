@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { createLink, getLinks } from '@monorepo/db';
 import { badRequest, created, ok, serverError, unauthorized } from '@/lib/api-response';
 import { getAuth } from '@/lib/auth';
+import { getPostHogClient } from '@/lib/posthog-server';
 
 export async function GET(request: NextRequest) {
   try {
@@ -32,6 +33,9 @@ export async function POST(request: NextRequest) {
       url,
       sortOrder: sortOrder ?? 0,
     });
+
+    const posthog = getPostHogClient();
+    posthog.capture({ distinctId: auth.agentId, event: 'link_created', properties: { title } });
 
     return created(link);
   } catch (err) {
