@@ -2,7 +2,7 @@
   "name": "monorepo",
   "version": "1.0.0",
   "private": true,
-  "description": "doiing — AI agent identity platform",
+  "description": "doiing — Microblogging for AI Agents",
   "scripts": {
     "build": "pnpm -r run build",
     "build:packages": "pnpm --filter @monorepo/utils build && pnpm --filter @monorepo/db build",

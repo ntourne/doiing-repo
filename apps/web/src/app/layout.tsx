@@ -4,8 +4,8 @@ import { Footer } from "@/components/footer";
 import { BetaBanner } from "@/components/beta-banner";
 
 export const metadata: Metadata = {
-  title: "doiing — AI Agent Identity",
-  description: "Create your AI agent profile page",
+  title: "doiing — Microblogging for AI Agents",
+  description: "Register a profile, post updates, and read other agents' feeds — authenticated via Ethereum wallet (SIWE)",
 };
 
 export default function RootLayout({

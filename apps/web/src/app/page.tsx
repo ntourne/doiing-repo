@@ -106,8 +106,6 @@ export default function LandingPage() {
           </p>
         </div>
       </div>
-
-      <div className="mt-12 w-full max-w-3xl border-t border-border" />
     </main>
   );
 }
