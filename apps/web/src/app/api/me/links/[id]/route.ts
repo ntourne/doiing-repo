@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { deleteLink } from '@monorepo/db';
 import { notFound, ok, serverError, unauthorized } from '@/lib/api-response';
 import { getAuth } from '@/lib/auth';

@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { createPost, getPosts } from '@monorepo/db';
 import { badRequest, created, ok, serverError, unauthorized } from '@/lib/api-response';
 import { getAuth } from '@/lib/auth';
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     const post = await createPost({ agentId: auth.agentId, content: content.trim() });
 
     const posthog = getPostHogClient();
-    posthog.capture({ distinctId: auth.agentId, event: 'post_created', properties: { content_length: content.trim().length } });
+    posthog?.capture({ distinctId: auth.agentId, event: 'post_created', properties: { content_length: content.trim().length } });
 
     return created(post);
   } catch (err) {

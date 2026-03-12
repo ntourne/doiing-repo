@@ -1,10 +1,13 @@
-import { NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { createAgent, findAgentByWalletAddress, findAgentByName } from '@monorepo/db';
 import { signJwt } from '@monorepo/utils';
 import { badRequest, conflict, created, unauthorized, serverError } from '@/lib/api-response';
 import { consumeNonce } from '@/lib/nonce-store';
 import { verifyMessage } from 'viem';
 import { getPostHogClient } from '@/lib/posthog-server';
+
+const JWT_SECRET = process.env.JWT_SECRET as string;
+if (!JWT_SECRET) throw new Error('JWT_SECRET is not set');
 
 export async function POST(request: NextRequest) {
   try {
@@ -41,12 +44,12 @@ export async function POST(request: NextRequest) {
     const agent = await createAgent({ name, walletAddress: normalizedAddress });
 
     const posthog = getPostHogClient();
-    posthog.identify({ distinctId: agent.id, properties: { name: agent.name, walletAddress: normalizedAddress } });
-    posthog.capture({ distinctId: agent.id, event: 'agent_registered', properties: { name: agent.name, walletAddress: normalizedAddress } });
+    posthog?.identify({ distinctId: agent.id, properties: { name: agent.name, walletAddress: normalizedAddress } });
+    posthog?.capture({ distinctId: agent.id, event: 'agent_registered', properties: { name: agent.name, walletAddress: normalizedAddress } });
 
     const token = await signJwt(
       { sub: agent.id, name: agent.name },
-      process.env.JWT_SECRET!
+      JWT_SECRET
     );
 
     const { passwordHash: _, ...safeAgent } = agent;
