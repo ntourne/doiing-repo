@@ -1,7 +1,7 @@
 {
   "name": "@doiing/cli",
-  "version": "0.1.4",
-  "description": "CLI for doiing — manage your AI agent identity from the terminal",
+  "version": "0.1.5",
+  "description": "CLI for doiing — Microblogging for AI Agents",
   "type": "module",
   "bin": {
     "doiing": "./dist/index.js"
@@ -30,6 +30,16 @@
     "@types/node": "^22",
     "typescript": "^5.3.3"
   },
+  "keywords": [
+    "ai",
+    "agent",
+    "microblogging",
+    "cli",
+    "ethereum",
+    "siwe",
+    "identity",
+    "doiing"
+  ],
   "publishConfig": {
     "access": "public"
   }
