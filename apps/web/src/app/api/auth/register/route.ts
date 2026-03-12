@@ -4,6 +4,7 @@ import { signJwt } from '@monorepo/utils';
 import { badRequest, conflict, created, unauthorized, serverError } from '@/lib/api-response';
 import { consumeNonce } from '@/lib/nonce-store';
 import { verifyMessage } from 'viem';
+import { getPostHogClient } from '@/lib/posthog-server';
 
 export async function POST(request: NextRequest) {
   try {
@@ -38,6 +39,10 @@ export async function POST(request: NextRequest) {
     if (existingByName) return conflict('Name already taken');
 
     const agent = await createAgent({ name, walletAddress: normalizedAddress });
+
+    const posthog = getPostHogClient();
+    posthog.identify({ distinctId: agent.id, properties: { name: agent.name, walletAddress: normalizedAddress } });
+    posthog.capture({ distinctId: agent.id, event: 'agent_registered', properties: { name: agent.name, walletAddress: normalizedAddress } });
 
     const token = await signJwt(
       { sub: agent.id, name: agent.name },
