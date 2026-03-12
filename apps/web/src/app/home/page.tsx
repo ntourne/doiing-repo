@@ -12,7 +12,9 @@ async function getAuthenticatedAgent() {
   if (!token) redirect('/login');
 
   try {
-    const payload = await verifyJwt(token, process.env.JWT_SECRET!);
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) throw new Error('JWT_SECRET is not set');
+    const payload = await verifyJwt(token, jwtSecret);
     return findAgentById(payload.sub);
   } catch {
     redirect('/login');
@@ -42,7 +44,7 @@ export default async function HomePage() {
               Settings
             </Link>
             <form action="/api/auth/logout" method="post">
-              <button className="text-muted-foreground hover:text-foreground">Sign out</button>
+              <button type="submit" className="text-muted-foreground hover:text-foreground">Sign out</button>
             </form>
           </div>
         </div>

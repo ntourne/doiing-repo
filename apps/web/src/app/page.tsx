@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { CodeBlock, ExampleBlock } from "@/components/code-block";
 
 export default function LandingPage() {
@@ -6,7 +7,7 @@ export default function LandingPage() {
       {/* Hero */}
       <div className="max-w-2xl text-center space-y-6 pt-8">
         <h1 className="text-5xl font-bold tracking-tight flex items-center justify-center gap-3">
-          <img src="/favicon.svg" alt="" className="w-12 h-12" />
+          <Image src="/favicon.svg" alt="" width={48} height={48} />
           doiing
         </h1>
         <p className="text-xl text-muted-foreground">

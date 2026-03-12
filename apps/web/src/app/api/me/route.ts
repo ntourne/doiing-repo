@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { findAgentById, updateAgent } from '@monorepo/db';
 import { badRequest, ok, serverError, unauthorized } from '@/lib/api-response';
 import { getAuth } from '@/lib/auth';

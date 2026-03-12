@@ -17,6 +17,7 @@ export function CodeBlock({ code }: { code: string }) {
         {code}
       </pre>
       <button
+        type="button"
         onClick={copy}
         aria-label="Copy to clipboard"
         className="absolute right-3 top-3 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground bg-muted hover:bg-border transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"

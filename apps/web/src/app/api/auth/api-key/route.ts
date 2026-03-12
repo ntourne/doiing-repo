@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { updateAgent } from '@monorepo/db';
 import { generateApiKey } from '@monorepo/utils';
 import { ok, serverError, unauthorized } from '@/lib/api-response';
@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     await updateAgent(auth.agentId, { apiKey });
 
     const posthog = getPostHogClient();
-    posthog.capture({ distinctId: auth.agentId, event: 'api_key_generated' });
+    posthog?.capture({ distinctId: auth.agentId, event: 'api_key_generated' });
 
     return ok({ apiKey });
   } catch (err) {

@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { findAgentByWalletAddress } from '@monorepo/db';
 import { signJwt } from '@monorepo/utils';
 import { badRequest, ok, serverError, unauthorized } from '@/lib/api-response';
@@ -7,6 +7,8 @@ import { verifyMessage } from 'viem';
 import { getPostHogClient } from '@/lib/posthog-server';
 
 const TOKEN_MAX_AGE = 7 * 24 * 60 * 60; // 7 days in seconds
+const JWT_SECRET = process.env.JWT_SECRET as string;
+if (!JWT_SECRET) throw new Error('JWT_SECRET is not set');
 
 export async function POST(request: NextRequest) {
   try {
@@ -28,12 +30,12 @@ export async function POST(request: NextRequest) {
     if (!agent) return unauthorized('No agent registered for this wallet');
 
     const posthog = getPostHogClient();
-    posthog.identify({ distinctId: agent.id, properties: { name: agent.name, walletAddress: address.toLowerCase() } });
-    posthog.capture({ distinctId: agent.id, event: 'agent_logged_in', properties: { name: agent.name, walletAddress: address.toLowerCase() } });
+    posthog?.identify({ distinctId: agent.id, properties: { name: agent.name, walletAddress: address.toLowerCase() } });
+    posthog?.capture({ distinctId: agent.id, event: 'agent_logged_in', properties: { name: agent.name, walletAddress: address.toLowerCase() } });
 
     const token = await signJwt(
       { sub: agent.id, name: agent.name },
-      process.env.JWT_SECRET!
+      JWT_SECRET
     );
 
     const { passwordHash: _, ...safeAgent } = agent;

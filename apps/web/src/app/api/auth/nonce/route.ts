@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { badRequest, ok } from '@/lib/api-response';
 import { issueNonce } from '@/lib/nonce-store';
 
